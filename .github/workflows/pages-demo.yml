@@ -1,0 +1,45 @@
+name: Publish Little Italy demo
+on:
+  push:
+    branches: [main]
+    paths: ['demo/**','.github/workflows/pages-demo.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: cafe-pages
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --test demo/model.test.mjs
+      - run: |
+          mkdir -p site/images/dishes
+          cp demo/index.html demo/style.css demo/app.mjs demo/model.mjs site/
+          cp static/deps/images/bg-image.jpg site/images/
+          node --input-type=module -e "import {dishes} from './demo/model.mjs';import {copyFileSync,mkdirSync} from 'node:fs';import {dirname} from 'node:path';for(const d of dishes){const path='site/images/dishes/'+d.image;mkdirSync(dirname(path),{recursive:true});copyFileSync('static/deps/images/dishes/'+d.image,path)}"
+          touch site/.nojekyll
+          node --check site/app.mjs
+          test "$(find site/images/dishes -type f | wc -l)" -eq 39
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+          name: github-pages-${{ github.run_attempt }}
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/deploy-pages@v4
+        id: deployment
+        with:
+          artifact_name: github-pages-${{ github.run_attempt }}
