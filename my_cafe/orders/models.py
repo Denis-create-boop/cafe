@@ -32,7 +32,7 @@ class Order(models.Model):
 
 
     def __str__(self):
-        return f"Заказ № {self.pk} | Покупатель {self.user.first_name} {self.user.last_name}"
+        return f"Заказ № {self.pk} | Покупатель {self.user.get_full_name() if self.user else 'Удалённый пользователь'}"
 
 
 class OrderItem(models.Model):
@@ -51,7 +51,7 @@ class OrderItem(models.Model):
     objects = OrderitemQueryset.as_manager()
 
     def products_price(self):
-        return round(self.product.sell_price() * self.quantity, 2)
+        return round(self.price * self.quantity, 2)
     
     def __str__(self):
         return f"Бдюдо {self.name} | Заказ № {self.order.pk}"

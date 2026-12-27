@@ -21,6 +21,7 @@
                 <div class="card-body">
                     <form action="{% url 'orders:create_order' %}" method="post">
                         {% csrf_token %}
+                        {{ form.non_field_errors }}
                         <div class="row">
                             <div class="col-md-6 mb-3">
                                 <label for="id_first_name" class="form-label">Имя*:</label>
@@ -60,22 +61,22 @@
                                 <label for="delivery" class="form-label">Доставка: </label>
                                 <div class="form-check form-check-inline">
                                     <input class="form-check-input" type="radio" name="requires_delivery"
-                                        id="id_requires_delivery" value="1" checked>
-                                    <label class="form-check-label" for="id_requires_delivery">Нужна
+                                        id="id_requires_delivery_1" value="1" {% if form.requires_delivery.value != '0' %}checked{% endif %}>
+                                    <label class="form-check-label" for="id_requires_delivery_1">Нужна
                                         доставка</label>
                                 </div>
                                 <div class="form-check form-check-inline">
                                     <input class="form-check-input" type="radio" name="requires_delivery"
-                                        id="id_requires_delivery" value="0">
-                                    <label class="form-check-label" for="id_requires_delivery">В кафе</label>
+                                        id="id_requires_delivery_0" value="0" {% if form.requires_delivery.value == '0' %}checked{% endif %}>
+                                    <label class="form-check-label" for="id_requires_delivery_0">В кафе</label>
                                 </div>
                             </div>
+                            {{ form.requires_delivery.errors }}
                             <div class="mb-3" id="deliveryAddressField">
                                 <label for="id_delivery_address" class="form-label">Адрес
                                     доставки*:</label>
                                 <textarea class="form-control" id="id_delivery_address"
-                                    value="{% if form.delivery_address.value %}{{ form.delivery_address.value }}{% endif %}"
-                                    name="delivery_address" rows="2"></textarea>
+                                    name="delivery_address" rows="2">{{ form.delivery_address.value|default_if_none:'' }}</textarea>
                                     {% if form.delivery_address.errors %}
                                         <div class="alert alert-danger alert-dismissible fade show">
                                             {{ form.delivery_address.errors }}
@@ -86,15 +87,15 @@
                                 <label class="form-label">Способ оплаты: </label>
                                 <div class="form-check form-check-inline">
                                     <input class="form-check-input" type="radio" name="payment_on_get"
-                                        id="id_payment_on_get" value="0" checked>
-                                    <label class="form-check-label" for="id_payment_on_get">Оплата
+                                        id="id_payment_on_get_0" value="0" {% if form.payment_on_get.value != '1' %}checked{% endif %}>
+                                    <label class="form-check-label" for="id_payment_on_get_0">Оплата
                                         картой</label>
                                 </div>
                                 <div class="form-check form-check-inline">
                                     <input class="form-check-input" type="radio" name="payment_on_get"
-                                        id="id_payment_on_get" value="1">
-                                    <label class="form-check-label" for="id_payment_on_get">Наличными/картой
-                                        при плучении</label>
+                                        id="id_payment_on_get_1" value="1" {% if form.payment_on_get.value == '1' %}checked{% endif %}>
+                                    <label class="form-check-label" for="id_payment_on_get_1">Наличными/картой
+                                        при получении</label>
                                         {% if form.payment_on_get.errors %}
                                             <div class="alert alert-danger alert-dismissible">
                                                 {{ form.payment_on_get.errors }}

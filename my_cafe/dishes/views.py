@@ -1,43 +1,31 @@
-from django.shortcuts import render, get_list_or_404
+from django.shortcuts import render, get_object_or_404
 from django.core.paginator import Paginator
-
-from dishes.models import Products
+from django.db.models import F, DecimalField, ExpressionWrapper
+from dishes.models import Categories, Products
 from dishes.utils import q_search
 
 
 def catalog(request, category_slug=None):
-
-    page = request.GET.get("page", 1)
-    on_sale = request.GET.get("on_sale", None)
-    order_by = request.GET.get("order_by", None)
-    query = request.GET.get('q', None)
-
-    if query:
-        dishes = q_search(query)
-    else:
-        dishes = get_list_or_404(Products.objects.filter(category__slug=category_slug))
-
-    if on_sale:
-        dishes = Products.objects.filter(category__slug=category_slug)
+    query = request.GET.get("q", "").strip()
+    dishes = q_search(query)
+    if category_slug:
+        category = get_object_or_404(Categories, slug=category_slug)
+        dishes = dishes.filter(category=category)
+    if request.GET.get("on_sale") == "on":
         dishes = dishes.filter(discount__gt=0)
-    if order_by and order_by != "default":
-        dishes = Products.objects.filter(category__slug=category_slug)
-        dishes = dishes.order_by(order_by)
-
-    paginator = Paginator(dishes, 3)
-    current_page = paginator.page(int(page))
-
-    context = {
-        "title": "Little Italy - Каталог",
-        "dishes": current_page,
-        "slug_url": category_slug,
-    }
-    return render(request, "dishes/catalog.html", context)
+    order = request.GET.get("order_by")
+    if order in ("price", "-price"):
+        dishes = dishes.annotate(
+            effective_price=ExpressionWrapper(F("price") * (100 - F("discount")) / 100,
+                                              output_field=DecimalField(max_digits=10, decimal_places=2))
+        ).order_by(("-" if order == "-price" else "") + "effective_price", "id")
+    current_page = Paginator(dishes, 3).get_page(request.GET.get("page"))
+    return render(request, "dishes/catalog.html", {
+        "title": "Little Italy - Каталог", "dishes": current_page, "slug_url": category_slug,
+    })
 
 
 def product(request, product_slug):
-
-    product = Products.objects.get(slug=product_slug)
-
-    context = {"product": product}
-    return render(request, "dishes/product.html", context=context)
+    return render(request, "dishes/product.html", {
+        "product": get_object_or_404(Products, slug=product_slug)
+    })

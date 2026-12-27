@@ -18,6 +18,7 @@
                     <h2 class="text-center mb-4">Регистрация</h2>
                     <form action="{% url 'user:registration' %}" method="post">
                         {% csrf_token %}
+                        {{ form.non_field_errors }}
                         <div class="row">
                             <div class="col-md-6 mb-3">
                                 <label for="id_first_name" class="form-label">Имя*</label>
@@ -36,7 +37,7 @@
                                 <input type="text" class="form-control" id="id_last_name"
                                     value="{% if form.last_name.value %}{{ form.last_name.value }}{% endif %}"
                                     name="last_name"
-                                    placeholder="Введите вашу фамилию" requirhow>
+                                    placeholder="Введите вашу фамилию" required>
                                     {% if form.last_name.errors %}
                                         <div class="alert alert-danger alert-dismissible fade show">
                                             {{ form.last_name.errors }}
@@ -70,7 +71,6 @@
                             <div class="col-md-6 mb-3">
                                 <label for="id_password1" class="form-label">Пароль*</label>
                                 <input type="password" class="form-control" id="id_password1"
-                                    value="{% if form.password1.value %}{{ form.password1.value }}{% endif %}"
                                     name="password1"
                                     placeholder="Введите пароль" required>
                                     {% if form.password1.errors %}
@@ -82,7 +82,6 @@
                             <div class="col-md-6 mb-3">
                                 <label for="id_password2" class="form-label">Подтверждение пароля*</label>
                                 <input type="password" class="form-control" id="id_password2"
-                                    value="{% if form.password2.value %}{{ form.password2.value }}{% endif %}"
                                     name="password2"
                                     placeholder="Подтвердите пароль" required>
                                     {% if form.password2.errors %}

@@ -19,7 +19,7 @@
             </button>
 
             <form
-                action="{% if request.GET.q %}{% url 'catalog:search' %}{% else %}{% url 'catalog:index' slug_url %}{% endif %}"
+                action="{% if slug_url %}{% url 'catalog:index' slug_url %}{% else %}{% url 'catalog:search' %}{% endif %}"
                 method="get"
                 class="dropdown-menu bg-dark"
                 data-bs-theme="dark">
@@ -45,10 +45,8 @@
                         type="radio"
                         name="order_by"
                         id="flexRadioDefault1"
-                        value="default"
-                        checked/>
-                    <label class="form-check-label" for="flexRadioDefault1" 
-                    {% if request.GET.order_by or request.GET.order_by == 'default' %}checked{% endif %}>
+                        value="default" {% if request.GET.order_by != 'price' and request.GET.order_by != '-price' %}checked{% endif %}/>
+                    <label class="form-check-label" for="flexRadioDefault1" >
                         По умолчанию
                     </label>
                 </div>
@@ -99,24 +97,11 @@
                     <div class="card-body">
                         <a href="{% url 'catalog:product' product.slug %}">
                             <p class="card-title">
-                                {% autoescape off %}
-                                
-                                    {% if product.headline %}
-                                        {{product.headline}}
-                                    {% else %}
-                                        {{ product.name }}
-                                    {% endif %}
-                                {% endautoescape %}
+                                {{ product.name }}
                             </p>
                         </a>
                             <p class="card-text text-truncate">
-                                {% autoescape off %}
-                                    {% if product.bodyline %}
-                                        {{ product.boadyline|truncatechars:100 }}
-                                    {% else %}
-                                        {{ product.description|truncatechars:25 }}
-                                    {% endif %}
-                                {% endautoescape %}
+                                {{ product.description|default_if_none:''|truncatechars:25 }}
                                 
                             </p>
                             <p class="product_id">id: {{ product.display_id }}</p>
@@ -144,6 +129,8 @@
                     </div>
                 </div>
             </div>
+        {% empty %}
+            {% if not request.GET.q %}<p class="mt-4">В этой категории пока нет блюд.</p>{% endif %}
         {% endfor %}
     </div>
 {% endblock %}

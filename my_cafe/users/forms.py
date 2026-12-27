@@ -15,8 +15,8 @@ class UserLoginForm(AuthenticationForm):
         model = User
         fields = ["username", "password"]
 
-    username = forms.CharField()
-    password = forms.CharField()
+    username = forms.CharField(max_length=150)
+    password = forms.CharField(widget=forms.PasswordInput)
 
 
 class UserRegistrationForm(UserCreationForm):
@@ -31,12 +31,10 @@ class UserRegistrationForm(UserCreationForm):
             "password2",
         )
 
-    first_name = forms.CharField()
-    last_name = forms.CharField()
-    username = forms.CharField()
-    email = forms.CharField()
-    password1 = forms.CharField()
-    password2 = forms.CharField()
+    first_name = forms.CharField(max_length=150)
+    last_name = forms.CharField(max_length=150)
+    username = forms.CharField(max_length=150)
+    email = forms.EmailField()
 
 
 class ProfileForm(UserChangeForm):
@@ -52,7 +50,7 @@ class ProfileForm(UserChangeForm):
         )
 
     image = forms.ImageField(required=False)
-    first_name = forms.CharField()
-    last_name = forms.CharField()
-    username = forms.CharField()
-    email = forms.CharField()
+    first_name = forms.CharField(max_length=150)
+    last_name = forms.CharField(max_length=150)
+    username = forms.CharField(max_length=150)
+    email = forms.EmailField()
