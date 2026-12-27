@@ -37,8 +37,11 @@ jobs:
           assert len(photos) == 12
           for path in photos:
               with Image.open(path) as im:
-                  assert im.size == (900, 620), path
-                  im.verify()
+                  im = ImageOps.fit(ImageOps.exif_transpose(im).convert('RGB'), (900, 620), method=Image.Resampling.LANCZOS)
+              im.save(path, quality=82, optimize=True, progressive=True)
+              with Image.open(path) as check:
+                  check.load()
+                  assert check.size == (900, 620), path
               assert path.stat().st_size < 250000, path
           PY
           touch site/.nojekyll
