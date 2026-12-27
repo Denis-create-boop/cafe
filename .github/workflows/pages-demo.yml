@@ -24,10 +24,10 @@ jobs:
           mkdir -p site/images/dishes
           cp demo/index.html demo/style.css demo/app.mjs demo/model.mjs site/
           cp static/deps/images/bg-image.jpg site/images/
-          node --input-type=module -e "import {dishes} from './demo/model.mjs';import {copyFileSync,mkdirSync} from 'node:fs';import {dirname} from 'node:path';for(const d of dishes){const path='site/images/dishes/'+d.image;mkdirSync(dirname(path),{recursive:true});copyFileSync('static/deps/images/dishes/'+d.image,path)}"
+          node --input-type=module -e "import {dishes} from './demo/model.mjs';import {copyFileSync,mkdirSync} from 'node:fs';import {dirname} from 'node:path';for(const d of dishes){const path='site/images/dishes/'+d.image;mkdirSync(dirname(path),{recursive:true});copyFileSync(d.image.startsWith('illustrations/')?'demo/'+d.image:'static/deps/images/dishes/'+d.image,path)}"
           touch site/.nojekyll
           node --check site/app.mjs
-          test "$(find site/images/dishes -type f | wc -l)" -eq 39
+          test "$(find site/images/dishes -type f | wc -l)" -eq 51
       - uses: actions/upload-pages-artifact@v3
         with:
           path: site
